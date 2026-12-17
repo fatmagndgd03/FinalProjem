@@ -2,7 +2,7 @@
 
 @section('title', $post['title'])
 
-@section('content-wrapper-style', 'padding-top: 100px; padding-bottom: 50px;')
+@section('content-wrapper-style', 'padding-top: 20px; padding-bottom: 40px;')
 
 @section('content')
     <section class="blog-single section" style="padding-top: 20px; padding-bottom: 60px;">
@@ -23,7 +23,11 @@
 
                         <!-- Post Content -->
                         <div class="post-detail-content" style="font-size: 18px; line-height: 1.8; color: #444;">
-                            {!! $post['content'] !!}
+                            @if(!empty($post['is_html']))
+                                {!! $post['content'] !!}
+                            @else
+                                {!! nl2br(e($post['content'])) !!}
+                            @endif
                         </div>
 
                         <!-- Back Button -->

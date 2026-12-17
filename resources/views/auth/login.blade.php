@@ -135,6 +135,12 @@
                                         <p class="auth-subtitle">Hesabınıza erişmek için bilgilerinizi girin.</p>
                                     </div>
 
+                                    @if (session('status'))
+                                        <div class="alert alert-success" style="border-radius: 10px; font-size: 14px;">
+                                            {{ session('status') }}
+                                        </div>
+                                    @endif
+
                                     @if ($errors->any())
                                         <div class="alert alert-danger" style="border-radius: 10px; font-size: 14px;">
                                             <ul class="mb-0 ps-3">
@@ -154,10 +160,14 @@
                                                 placeholder="isim@ornek.com">
                                         </div>
 
-                                        <div class="mb-4">
+                                        <div class="mb-3">
                                             <label for="password" class="form-label fw-bold">Şifre</label>
                                             <input type="password" class="form-control form-control-custom" id="password"
                                                 name="password" required placeholder="••••••••">
+                                        </div>
+
+                                        <div class="text-end mb-4">
+                                            <a href="{{ route('password.request') }}" class="auth-link small">Şifremi Unuttum</a>
                                         </div>
 
                                         <button type="submit" class="btn btn-custom mb-4">Giriş Yap</button>

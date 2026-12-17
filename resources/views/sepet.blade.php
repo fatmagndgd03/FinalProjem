@@ -2,6 +2,8 @@
 
 @section('title', 'Sepetim - Garden Flowers')
 
+@section('content-wrapper-style', 'padding-top: 0; padding-bottom: 40px; min-height: 60vh;')
+
 @section('content')
     <div class="breadcrumbs" style="background: #f9f9f9; padding: 20px 0;">
         <div class="container">
@@ -10,13 +12,6 @@
                     <div class="breadcrumbs-content">
                         <h1 class="page-title" style="color: #333; font-weight: 700;">Sepetim</h1>
                     </div>
-                </div>
-                <div class="col-lg-6 col-md-6 col-12">
-                    <ul class="breadcrumb-nav d-flex justify-content-end list-unstyled mb-0">
-                        <li><a href="{{ route('home') }}" class="text-decoration-none text-muted me-2"><i
-                                    class="lni lni-home"></i> Anasayfa</a></li>
-                        <li class="text-muted">/ Sepetim</li>
-                    </ul>
                 </div>
             </div>
         </div>
@@ -27,6 +22,11 @@
             @if(session('success'))
                 <div class="alert alert-success shadow-sm border-0 rounded-3 mb-4">
                     <i class="lni lni-checkmark-circle me-2"></i> {{ session('success') }}
+                </div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger shadow-sm border-0 rounded-3 mb-4">
+                    {{ session('error') }}
                 </div>
             @endif
 
@@ -50,12 +50,16 @@
                                     <div class="row align-items-center">
                                         <div class="col-lg-5 col-md-6 col-12 mb-3 mb-lg-0">
                                             <div class="d-flex align-items-center">
-                                                <a href="{{ route('urun.detay', Str::slug($details['ad'])) }}" class="me-3">
-                                                    <img src="{{ asset($details['fotograf']) }}" alt="#" class="rounded shadow-sm"
+                                                @php
+                                                    $productSlug = $details['slug'] ?? \Illuminate\Support\Str::slug($details['ad']);
+                                                    $imgSrc = !empty($details['fotograf']) ? asset($details['fotograf']) : asset('assets/images/no-image.svg');
+                                                @endphp
+                                                <a href="{{ route('urun.detay', $productSlug) }}" class="me-3">
+                                                    <img src="{{ $imgSrc }}" alt="{{ $details['ad'] }}" class="rounded shadow-sm"
                                                         style="width: 80px; height: 80px; object-fit: cover;">
                                                 </a>
                                                 <div>
-                                                    <h6 class="mb-0"><a href="{{ route('urun.detay', Str::slug($details['ad'])) }}"
+                                                    <h6 class="mb-0"><a href="{{ route('urun.detay', $productSlug) }}"
                                                             class="text-dark text-decoration-none fw-bold">{{ $details['ad'] }}</a>
                                                     </h6>
                                                     <small class="text-muted">Birim: {{ number_format($details['fiyat'], 2) }}
@@ -116,7 +120,7 @@
                                 </li>
                             </ul>
                             <div class="d-grid gap-2">
-                                <a href="#" class="btn btn-primary py-3 rounded-pill fw-bold"
+                                <a href="{{ route('checkout.index') }}" class="btn btn-primary py-3 rounded-pill fw-bold"
                                     style="background-color: #FF6B81; border: none;">Ödemeye Geç</a>
                                 <a href="{{ route('home') }}#products"
                                     class="btn btn-outline-secondary py-3 rounded-pill">Alışverişe Devam Et</a>

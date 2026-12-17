@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BlogPost;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 
 class BlogController extends Controller
 {
@@ -89,7 +92,85 @@ class BlogController extends Controller
      */
     public function index()
     {
-        return view('blog', ['posts' => $this->posts]);
+        $approvedDbPosts = BlogPost::with('user')
+            ->where('status', 'approved')
+            ->latest('approved_at')
+            ->latest()
+            ->get()
+            ->map(function (BlogPost $post) {
+                return [
+                    'id' => $post->id,
+                    'title' => $post->title,
+                    'slug' => $post->slug,
+                    'summary' => $post->summary,
+                    'content' => $post->content,
+                    'date' => ($post->approved_at ?? $post->created_at)->format('d.m.Y'),
+                    'author' => $post->user->name ?? 'Kullanıcı',
+                    'is_html' => false,
+                ];
+            })
+            ->all();
+
+        $staticPosts = array_map(function (array $post) {
+            $post['is_html'] = true;
+            return $post;
+        }, $this->posts);
+
+        $posts = array_merge($approvedDbPosts, $staticPosts);
+
+        return view('blog', compact('posts'));
+    }
+
+    /**
+     * Kullanıcının yeni blog yazısını kaydeder (admin onayına düşer).
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'min:5', 'max:200'],
+            'summary' => ['nullable', 'string', 'max:500'],
+            'content' => ['required', 'string', 'min:20'],
+        ], [
+            'title.required' => 'Lütfen bir başlık giriniz.',
+            'title.min' => 'Başlık en az 5 karakter olmalıdır.',
+            'title.max' => 'Başlık en fazla 200 karakter olabilir.',
+            'summary.max' => 'Özet en fazla 500 karakter olabilir.',
+            'content.required' => 'Lütfen yazı içeriğini giriniz.',
+            'content.min' => 'Yazı içeriği en az 20 karakter olmalıdır.',
+        ]);
+
+        $baseSlug = Str::slug($validated['title']) ?: 'blog-yazisi';
+        $slug = $baseSlug;
+        $counter = 1;
+        while (
+            BlogPost::where('slug', $slug)->exists() ||
+            collect($this->posts)->contains('slug', $slug)
+        ) {
+            $slug = $baseSlug . '-' . $counter++;
+        }
+
+        $summary = trim((string) ($validated['summary'] ?? ''));
+        if ($summary === '') {
+            $summary = Str::limit(preg_replace('/\s+/', ' ', trim($validated['content'])), 180);
+        }
+
+        $isAdmin = Auth::user()->role === 'admin';
+
+        BlogPost::create([
+            'user_id' => Auth::id(),
+            'title' => trim($validated['title']),
+            'slug' => $slug,
+            'summary' => $summary,
+            'content' => trim($validated['content']),
+            'status' => $isAdmin ? 'approved' : 'pending',
+            'approved_at' => $isAdmin ? now() : null,
+        ]);
+
+        $message = $isAdmin
+            ? 'Blog yazınız yayınlandı.'
+            : 'Yazınız yönetici onayına gönderildi. Onaylandıktan sonra blogda yayınlanacaktır.';
+
+        return redirect()->route('blog')->with('success', $message);
     }
 
     /**
@@ -97,12 +178,33 @@ class BlogController extends Controller
      */
     public function show($slug)
     {
-        // Slug'a göre postu bul (Basit array araması)
+        $dbPost = BlogPost::with('user')
+            ->where('slug', $slug)
+            ->where('status', 'approved')
+            ->first();
+
+        if ($dbPost) {
+            $post = [
+                'id' => $dbPost->id,
+                'title' => $dbPost->title,
+                'slug' => $dbPost->slug,
+                'summary' => $dbPost->summary,
+                'content' => $dbPost->content,
+                'date' => ($dbPost->approved_at ?? $dbPost->created_at)->format('d.m.Y'),
+                'author' => $dbPost->user->name ?? 'Kullanıcı',
+                'is_html' => false,
+            ];
+
+            return view('blog-detay', compact('post'));
+        }
+
         $post = collect($this->posts)->firstWhere('slug', $slug);
 
         if (!$post) {
             abort(404);
         }
+
+        $post['is_html'] = true;
 
         return view('blog-detay', compact('post'));
     }

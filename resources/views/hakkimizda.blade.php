@@ -2,7 +2,7 @@
 
 @section('title', 'Hakkımızda')
 
-@section('content-wrapper-style', 'padding-top: 100px; padding-bottom: 50px;')
+@section('content-wrapper-style', 'padding-top: 20px; padding-bottom: 40px;')
 
 @section('content')
     <!-- About Us Area -->

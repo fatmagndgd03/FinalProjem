@@ -4,13 +4,13 @@
 
 @section('content')
     <!-- Start Product Area -->
-    <section class="product-area section" style="padding-top: 40px;">
+    <section class="product-area section" style="padding-top: 10px; padding-bottom: 40px;">
         <div class="container">
             <div class="row">
                 <div class="col-12">
-                    <div class="section-title">
+                    <div class="section-title" style="margin-bottom: 30px; padding: 0;">
                         <h2>Favori Çiçeklerim</h2>
-                        <p class="text-muted mt-2">Beğendiğiniz ürünler burada listelenir.</p>
+                        
                     </div>
                 </div>
             </div>
@@ -25,7 +25,7 @@
                                     <img src="{{ asset($product->fotograf_yolu) }}" class="card-img-top"
                                         alt="{{ $product->ad }}" style="height: 250px; object-fit: cover;">
                                 @else
-                                    <img src="https://via.placeholder.com/300x250?text=Çiçek" class="card-img-top"
+                                    <img src="{{ asset('assets/images/no-image.svg') }}" class="card-img-top"
                                         alt="{{ $product->ad }}" style="height: 250px; object-fit: cover;">
                                 @endif
                             </a>
@@ -44,12 +44,16 @@
                                 <p class="card-text text-muted fw-bold">{{ number_format($product->fiyat, 2) }} ₺</p>
                             </div>
                             <div class="card-footer bg-white border-top-0 d-flex justify-content-center pb-3">
-                                <form action="{{ route('sepet.add') }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="id" value="{{ $product->id }}">
-                                    <button type="submit" class="btn btn-outline-danger rounded-pill px-4">Sepete
-                                        Ekle</button>
-                                </form>
+                                @if($product->stok > 0)
+                                    <form action="{{ route('sepet.add') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="id" value="{{ $product->id }}">
+                                        <button type="submit" class="btn btn-outline-danger rounded-pill px-4">Sepete
+                                            Ekle</button>
+                                    </form>
+                                @else
+                                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" disabled>Tükendi</button>
+                                @endif
                             </div>
                         </div>
                         <!-- End Single Product -->

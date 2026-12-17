@@ -2,11 +2,17 @@
 
 @section('title', $product->ad)
 
-@section('content-wrapper-style', 'padding-top: 120px; padding-bottom: 80px;')
+@section('content-wrapper-style', 'padding-top: 20px; padding-bottom: 50px;')
 
 @section('content')
     <section class="item-details section">
         <div class="container">
+            @if(session('success'))
+                <div class="alert alert-success rounded-3 mb-4">{{ session('success') }}</div>
+            @endif
+            @if(session('error'))
+                <div class="alert alert-danger rounded-3 mb-4">{{ session('error') }}</div>
+            @endif
             <div class="top-area">
                 <div class="row align-items-center">
                     <!-- Ürün Görseli -->
@@ -19,7 +25,7 @@
                                         <img src="{{ asset($product->fotograf_yolu) }}" id="current" alt="{{ $product->ad }}"
                                             style="width: 100%; height: auto; object-fit: cover;">
                                     @else
-                                        <img src="https://via.placeholder.com/600x600?text=Görsel+Yok" id="current"
+                                        <img src="{{ asset('assets/images/no-image.svg') }}" id="current"
                                             alt="{{ $product->ad }}" style="width: 100%;">
                                     @endif
                                 </div>
@@ -53,14 +59,21 @@
                                 <div class="row align-items-end">
                                     <div class="col-lg-8 col-md-8 col-12">
                                         <div class="button cart-button">
-                                            <form action="{{ route('sepet.add') }}" method="POST">
-                                                @csrf
-                                                <input type="hidden" name="id" value="{{ $product->id }}">
-                                                <button class="btn btn-primary w-100 py-3 rounded-pill"
-                                                    style="background-color: #FF6B81; border: none; font-size: 16px; font-weight: 600;">
-                                                    <i class="lni lni-cart me-2"></i> Sepete Ekle
+                                            @if($product->stok > 0)
+                                                <form action="{{ route('sepet.add') }}" method="POST">
+                                                    @csrf
+                                                    <input type="hidden" name="id" value="{{ $product->id }}">
+                                                    <button class="btn btn-primary w-100 py-3 rounded-pill"
+                                                        style="background-color: #FF6B81; border: none; font-size: 16px; font-weight: 600;">
+                                                        <i class="lni lni-cart me-2"></i> Sepete Ekle
+                                                    </button>
+                                                </form>
+                                            @else
+                                                <button type="button" class="btn btn-secondary w-100 py-3 rounded-pill" disabled
+                                                    style="font-size: 16px; font-weight: 600;">
+                                                    Tükendi
                                                 </button>
-                                            </form>
+                                            @endif
                                         </div>
                                     </div>
                                     <div class="col-lg-4 col-md-4 col-12">

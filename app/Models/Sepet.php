@@ -9,6 +9,8 @@ class Sepet extends Model
 {
     use HasFactory;
 
+    protected $table = 'sepetler';
+
     protected $fillable = ['user_id', 'cicek_id', 'adet'];
 
     public function kullanici()

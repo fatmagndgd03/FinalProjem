@@ -57,19 +57,38 @@
             <!-- Sidebar -->
             <div class="col-md-3 col-lg-2 px-0 sidebar" style="top: 0;"> <!-- Adjusted top since header is separate -->
                 <nav class="nav flex-column pt-4">
-                    <a class="nav-link {{ request()->routeIs('admin.users.*') ? 'active' : '' }}"
-                        href="{{ route('admin.users.index') }}">
-                        <i class="lni lni-users"></i> Yöneticiler
-                    </a>
-                    <a class="nav-link" href="{{ route('profile') }}">
-                        <i class="lni lni-arrow-left"></i> Profilime Dön
+                    <a class="nav-link" href="{{ route('home') }}">
+                        <i class="lni lni-home"></i> Anasayfa
                     </a>
                     <a class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"
                         href="{{ route('admin.products.index') }}">
-                        <i class="lni lni-flower"></i> Ürünler
+                        <i class="lni lni-flower"></i> Ürün Ekle
                     </a>
-                    <a class="nav-link" href="{{ route('home') }}" target="_blank">
-                        <i class="lni lni-website"></i> Siteyi Görüntüle
+                    <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
+                        href="{{ route('admin.categories.index') }}">
+                        <i class="lni lni-list"></i> Kategoriler
+                    </a>
+                    <a class="nav-link {{ request()->routeIs('admin.orders.*') ? 'active' : '' }}"
+                        href="{{ route('admin.orders.index') }}">
+                        <i class="lni lni-package"></i> Siparişler
+                    </a>
+                    @php
+                        $pendingBlogCount = \App\Models\BlogPost::where('status', 'pending')->count();
+                        $unreadMsgCount = \App\Models\ContactMessage::where('is_read', false)->count();
+                    @endphp
+                    <a class="nav-link {{ request()->routeIs('admin.blogs.*') ? 'active' : '' }} d-flex justify-content-between align-items-center"
+                        href="{{ route('admin.blogs.index') }}">
+                        <span><i class="lni lni-pencil"></i> Blog Onayları</span>
+                        @if($pendingBlogCount > 0)
+                            <span class="badge bg-warning text-dark">{{ $pendingBlogCount }}</span>
+                        @endif
+                    </a>
+                    <a class="nav-link {{ request()->routeIs('admin.messages.*') ? 'active' : '' }} d-flex justify-content-between align-items-center"
+                        href="{{ route('admin.messages.index') }}">
+                        <span><i class="lni lni-envelope"></i> Mesajlar</span>
+                        @if($unreadMsgCount > 0)
+                            <span class="badge bg-danger">{{ $unreadMsgCount }}</span>
+                        @endif
                     </a>
                 </nav>
             </div>

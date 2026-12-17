@@ -61,7 +61,7 @@
 
 
     <!-- Content Wrapper -->
-    <div style="@yield('content-wrapper-style', 'padding-top: 150px; padding-bottom: 50px; min-height: 60vh;')">
+    <div style="@yield('content-wrapper-style', 'padding-top: 20px; padding-bottom: 40px; min-height: 60vh;')">
         @yield('content')
     </div>
     <!-- End Content Wrapper -->

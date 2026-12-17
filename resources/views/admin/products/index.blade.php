@@ -4,10 +4,18 @@
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Ürün Listesi</h5>
-            <a href="{{ route('admin.products.create') }}" class="btn btn-primary btn-sm"
-                style="background-color: #FF6B81; border:none;">
-                <i class="lni lni-plus"></i> Yeni Ürün Ekle
-            </a>
+            <div class="d-flex gap-2">
+                <a href="{{ route('admin.users.index') }}" class="btn btn-outline-secondary btn-sm">
+                    <i class="lni lni-users"></i> Yönetici Paneli
+                </a>
+                <a href="{{ route('home') }}" class="btn btn-outline-secondary btn-sm" target="_blank">
+                    <i class="lni lni-website"></i> Siteyi Görüntüle
+                </a>
+                <a href="{{ route('admin.products.create') }}" class="btn btn-primary btn-sm"
+                    style="background-color: #FF6B81; border:none;">
+                    <i class="lni lni-plus"></i> Yeni Ürün Ekle
+                </a>
+            </div>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">

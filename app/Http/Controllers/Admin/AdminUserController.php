@@ -48,7 +48,7 @@ class AdminUserController extends Controller
             return back()->with('error', 'Kendinizi yöneticilikten çıkaramazsınız.');
         }
 
-        $user->role = 'customer'; // Or whatever default role is
+        $user->role = 'user';
         $user->save();
 
         return back()->with('success', 'Kullanıcının yönetici yetkisi alındı.');

@@ -83,6 +83,72 @@
             background-color: #ff4c68;
         }
 
+        .back-home-btn {
+            position: absolute;
+            left: 40px;
+            top: 30px;
+            display: inline-flex;
+            align-items: center;
+            background: #fff;
+            color: #FF6B81;
+            font-size: 16px;
+            font-weight: 700;
+            text-decoration: none;
+            padding: 10px 24px;
+            border-radius: 50px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+            transition: all 0.25s;
+        }
+
+        .back-home-btn:hover {
+            background: #fff5f6;
+            color: #ff4c68;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+        }
+
+        .profile-avatar-wrap {
+            position: relative;
+            width: 120px;
+            margin: 0 auto 20px;
+        }
+
+        .profile-avatar-wrap .profile-avatar {
+            overflow: hidden;
+        }
+
+        .profile-avatar-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .avatar-camera-btn,
+        .avatar-remove-btn {
+            position: absolute;
+            bottom: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 3px solid #FF8E9D;
+            background: #fff;
+            color: #FF6B81;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .avatar-camera-btn {
+            right: -6px;
+        }
+
+        .avatar-remove-btn {
+            left: -6px;
+            color: #ff4757;
+        }
+
         .address-card {
             border: 1px solid #eee;
             padding: 20px;
@@ -123,24 +189,46 @@
     <div class="profile-header" style="position: relative;">
         <!-- Back Arrow for Admin -->
         @if(Auth::user()->role === 'admin')
-            <a href="{{ route('home') }}"
-                style="position: absolute; left: 40px; top: 40px; color: white; font-size: 20px; font-weight: 600; text-decoration: none; display: flex; align-items: center;">
-                <i class="lni lni-arrow-left" style="margin-right: 5px; font-size: 24px;"></i> Anasayfa
+            <a href="{{ route('home') }}" class="back-home-btn">
+                <i class="lni lni-arrow-left" style="margin-right: 6px; font-size: 16px;"></i> Anasayfa
             </a>
         @endif
 
         <div class="container">
-            <div class="profile-avatar">
-                {{ strtoupper(substr($user->name, 0, 1)) }}
-            </div>
-            @if(Auth::user()->role === 'admin')
-                <div style="margin-bottom: 10px;">
-                    <span
-                        style="background: rgba(255,255,255,0.2); padding: 5px 15px; border-radius: 20px; font-size: 14px; font-weight: 600;">Yönetici</span>
+            <div class="profile-avatar-wrap">
+                <div class="profile-avatar" style="margin-bottom: 0;">
+                    @if($photoUrl)
+                        <img src="{{ $photoUrl }}" alt="Profil fotoğrafı" class="profile-avatar-img">
+                    @else
+                        {{ strtoupper(substr($user->name, 0, 1)) }}
+                    @endif
                 </div>
-            @endif
+                <form action="{{ route('profile.photo') }}" method="POST" enctype="multipart/form-data"
+                    id="photo-form">
+                    @csrf
+                    <input type="file" name="photo" id="photo-input" accept="image/jpeg,image/png,image/webp"
+                        style="display: none;">
+                    <button type="button" class="avatar-camera-btn" id="photo-btn" title="Profil fotoğrafı yükle">
+                        <i class="lni lni-camera"></i>
+                    </button>
+                </form>
+                @if($photoUrl)
+                    <form action="{{ route('profile.photo.destroy') }}" method="POST"
+                        onsubmit="return confirm('Profil fotoğrafınız kaldırılsın mı?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="avatar-remove-btn" title="Fotoğrafı kaldır"><i
+                                class="lni lni-trash"></i></button>
+                    </form>
+                @endif
+            </div>
+            @error('photo')
+                <div class="alert alert-light py-2 px-3 d-inline-block" style="border-radius: 10px; color: #c0392b;">{{ $message }}</div>
+            @enderror
             <h2>{{ $user->name }}</h2>
-            <p class="mb-0">{{ $user->email }}</p>
+            @if(Auth::user()->role !== 'admin')
+                <p class="mb-0">{{ $user->email }}</p>
+            @endif
         </div>
     </div>
 
@@ -158,11 +246,11 @@
                 <div class="card">
                     <div class="card-body p-3">
                         <div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-                            <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill"
-                                data-bs-target="#v-pills-profile" type="button" role="tab">
-                                <i class="lni lni-user me-2"></i> Kişisel Bilgiler
-                            </button>
                             @if($user->role !== 'admin')
+                                <button class="nav-link active" id="v-pills-profile-tab" data-bs-toggle="pill"
+                                    data-bs-target="#v-pills-profile" type="button" role="tab">
+                                    <i class="lni lni-user me-2"></i> Kişisel Bilgiler
+                                </button>
                                 <button class="nav-link" id="v-pills-address-tab" data-bs-toggle="pill"
                                     data-bs-target="#v-pills-address" type="button" role="tab">
                                     <i class="lni lni-map-marker me-2"></i> Adreslerim
@@ -175,7 +263,7 @@
                             @if($user->role === 'admin')
                                 <a href="{{ route('admin.users.index') }}" class="nav-link text-center"
                                     style="background-color: #FF6B81; color: white;">
-                                    <i class="lni lni-cog me-2"></i> Admin Paneli
+                                    Admin Paneline Git
                                 </a>
                             @endif
                         </div>
@@ -190,29 +278,81 @@
                     <!-- Personal Info Tab -->
                     <div class="tab-pane fade show active" id="v-pills-profile" role="tabpanel">
                         <div class="card">
-                            <div class="card-header">Bilgilerimi Güncelle</div>
+                            <div class="card-header">Kişisel Bilgiler</div>
                             <div class="card-body p-4">
-                                <form action="{{ route('profile.update') }}" method="POST">
+                                @if($errors->hasAny(['name', 'email', 'phone']))
+                                    <div class="alert alert-danger" style="border-radius: 10px;">
+                                        @foreach($errors->only(['name', 'email', 'phone']) as $messages)
+                                            <div>{{ is_array($messages) ? $messages[0] : $messages }}</div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                <form action="{{ route('profile.update') }}" method="POST" id="profile-info-form">
                                     @csrf
                                     @method('PUT')
-                                    <div class="row">
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">Ad Soyad</label>
-                                            <input type="text" name="name" class="form-control"
-                                                value="{{ old('name', $user->name) }}">
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">E-posta</label>
-                                            <input type="email" name="email" class="form-control"
-                                                value="{{ old('email', $user->email) }}">
-                                        </div>
-                                        <div class="col-md-6 mb-3">
-                                            <label class="form-label">Telefon Numarası</label>
-                                            <input type="text" name="phone" class="form-control"
-                                                value="{{ old('phone', $user->phone) }}" placeholder="0555 555 55 55">
-                                        </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Ad Soyad</label>
+                                        <input type="text" name="name" class="form-control profile-field"
+                                            value="{{ old('name', $user->name) }}" readonly>
                                     </div>
-                                    <button type="submit" class="btn btn-primary mt-3">Güncelle</button>
+                                    <div class="mb-3">
+                                        <label class="form-label">E-posta</label>
+                                        <input type="email" name="email" class="form-control profile-field"
+                                            value="{{ old('email', $user->email) }}" readonly>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Telefon Numarası</label>
+                                        <input type="text" name="phone" class="form-control profile-field"
+                                            value="{{ old('phone', $user->phone) }}" placeholder="0555 555 55 55" readonly>
+                                    </div>
+                                    <button type="button" id="btn-edit-info" class="btn btn-primary mt-2">Bilgilerimi Güncelle</button>
+                                    <div id="edit-actions" class="mt-2" style="display: none;">
+                                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                                        <button type="button" id="btn-cancel-info" class="btn btn-light ms-2">Vazgeç</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Password Update -->
+                        <div class="card">
+                            <div class="card-header">Şifre Güncelle</div>
+                            <div class="card-body p-4">
+                                @if($errors->updatePassword->any())
+                                    <div class="alert alert-danger" style="border-radius: 10px;">
+                                        @foreach($errors->updatePassword->all() as $message)
+                                            <div>{{ $message }}</div>
+                                        @endforeach
+                                    </div>
+                                @endif
+                                <form action="{{ route('profile.password') }}" method="POST">
+                                    @csrf
+                                    @method('PUT')
+                                    <div class="mb-3">
+                                        <label class="form-label">Eski Şifre</label>
+                                        <input type="password" name="current_password" class="form-control"
+                                            autocomplete="current-password" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Yeni Şifre</label>
+                                        <input type="password" name="password" class="form-control"
+                                            autocomplete="new-password" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Yeni Şifre (Tekrar)</label>
+                                        <input type="password" name="password_confirmation" class="form-control"
+                                            autocomplete="new-password" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Şifreyi Güncelle</button>
+                                    <div class="mt-3 small text-muted">
+                                        <strong>Şifre kuralları:</strong>
+                                        <ul class="mb-0 ps-3">
+                                            <li>En az 8 karakter olmalıdır.</li>
+                                            <li>En az bir büyük ve bir küçük harf içermelidir.</li>
+                                            <li>En az bir rakam içermelidir.</li>
+                                            <li>Yeni şifre ve tekrarı aynı olmalıdır.</li>
+                                        </ul>
+                                    </div>
                                 </form>
                             </div>
                         </div>
@@ -294,7 +434,16 @@
                                             <tbody>
                                                 @forelse($orders as $order)
                                                     <tr>
-                                                        <td class="p-3">#{{ $order->order_number }}</td>
+                                                        <td class="p-3">
+                                                            <strong>#{{ $order->order_number }}</strong>
+                                                            @if($order->items->isNotEmpty())
+                                                                <div class="small text-muted mt-1">
+                                                                    @foreach($order->items as $item)
+                                                                        <div>{{ $item->product_name }} &times; {{ $item->quantity }}</div>
+                                                                    @endforeach
+                                                                </div>
+                                                            @endif
+                                                        </td>
                                                         <td class="p-3">{{ $order->created_at->format('d.m.Y') }}</td>
                                                         <td class="p-3">{{ number_format($order->total_price, 2) }} ₺</td>
                                                         <td class="p-3">
@@ -327,7 +476,39 @@
 
 @section('scripts')
     <script>
-        // Tab switching fix just in case standard bootstrap doesn't catch it immediately or if using older version
-        // But bootstrap.js is already included in layout, so standard data-bs-toggle="pill" should work.
+        (function () {
+            var photoBtn = document.getElementById('photo-btn');
+            var photoInput = document.getElementById('photo-input');
+            photoBtn.addEventListener('click', function () { photoInput.click(); });
+            photoInput.addEventListener('change', function () {
+                if (photoInput.files.length) { document.getElementById('photo-form').submit(); }
+            });
+        })();
+
+        (function () {
+            var fields = document.querySelectorAll('.profile-field');
+            var editBtn = document.getElementById('btn-edit-info');
+            var actions = document.getElementById('edit-actions');
+            var cancelBtn = document.getElementById('btn-cancel-info');
+            var original = {};
+            fields.forEach(function (f) { original[f.name] = f.value; });
+
+            function setEditing(on) {
+                fields.forEach(function (f) { f.readOnly = !on; });
+                editBtn.style.display = on ? 'none' : '';
+                actions.style.display = on ? '' : 'none';
+                if (on && fields.length) { fields[0].focus(); }
+            }
+
+            editBtn.addEventListener('click', function () { setEditing(true); });
+            cancelBtn.addEventListener('click', function () {
+                fields.forEach(function (f) { f.value = original[f.name]; });
+                setEditing(false);
+            });
+
+            @if($errors->hasAny(['name', 'email', 'phone']))
+                setEditing(true);
+            @endif
+        })();
     </script>
 @endsection

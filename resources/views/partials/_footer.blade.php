@@ -15,9 +15,9 @@
                         <p>Doğanın güzelliğini el emeğiyle buluşturuyoruz. Solmayan şönil çiçeklerimizle sevdiklerinize
                             kalıcı ve zarif bir hediye verin.</p>
                         <ul class="social">
-                            <li><a href="javascript:void(0)"><i class="lni lni-facebook-filled"></i></a></li>
-                            <li><a href="javascript:void(0)"><i class="lni lni-instagram"></i></a></li>
-                            <li><a href="javascript:void(0)"><i class="lni lni-twitter-original"></i></a></li>
+                            <li><a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="lni lni-facebook-filled"></i></a></li>
+                            <li><a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="lni lni-instagram"></i></a></li>
+                            <li><a href="https://x.com" target="_blank" rel="noopener noreferrer" aria-label="X"><i class="lni lni-twitter-original"></i></a></li>
                         </ul>
                         <p class="copyright-text">© 2026 Garden Flowers.<br> Tüm Hakları Saklıdır.</p>
                     </div>
@@ -46,7 +46,7 @@
                             <li class="mb-2"><i class="lni lni-map-marker me-2"></i> Bağdat Caddesi No: 123, Kadıköy,
                                 İstanbul</li>
                             <li class="mb-2"><i class="lni lni-phone me-2"></i> +90 (212) 123 45 67</li>
-                            <li class="mb-2"><i class="lni lni-envelope me-2"></i> info@cicekdukkani.com</li>
+                            <li class="mb-2"><i class="lni lni-envelope me-2"></i> info@gardenflowers.com</li>
                         </ul>
                     </div>
                 </div>

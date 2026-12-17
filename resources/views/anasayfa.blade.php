@@ -81,6 +81,34 @@
                     </div>
                 </div>
             </div>
+            <div class="row mb-4">
+                <div class="col-12">
+                    @if(session('error'))
+                        <div class="alert alert-danger rounded-3 mb-3">{{ session('error') }}</div>
+                    @endif
+                    <form method="GET" action="{{ route('home') }}#products" class="row g-2 justify-content-center align-items-center">
+                        <div class="col-md-5 col-12">
+                            <input type="text" name="q" class="form-control rounded-pill px-4"
+                                value="{{ request('q') }}" placeholder="Çiçek ara...">
+                        </div>
+                        <div class="col-md-3 col-8">
+                            <select name="sort" class="form-select rounded-pill px-3" onchange="this.form.submit()">
+                                <option value="newest" {{ request('sort', 'newest') === 'newest' ? 'selected' : '' }}>En Yeniler</option>
+                                <option value="price_asc" {{ request('sort') === 'price_asc' ? 'selected' : '' }}>Fiyat: Artan</option>
+                                <option value="price_desc" {{ request('sort') === 'price_desc' ? 'selected' : '' }}>Fiyat: Azalan</option>
+                                <option value="name_asc" {{ request('sort') === 'name_asc' ? 'selected' : '' }}>İsim: A-Z</option>
+                            </select>
+                        </div>
+                        <div class="col-md-auto col-4 d-flex gap-2">
+                            <button type="submit" class="btn btn-primary rounded-pill px-4"
+                                style="background-color: #FF6B81; border: none;">Ara</button>
+                            @if(request('q') || (request('sort') && request('sort') !== 'newest'))
+                                <a href="{{ route('home') }}#products" class="btn btn-outline-secondary rounded-pill px-3">Temizle</a>
+                            @endif
+                        </div>
+                    </form>
+                </div>
+            </div>
             <div class="row">
                 @forelse($products as $product)
                     <div class="col-lg-3 col-md-4 col-12 mb-4">
@@ -92,7 +120,7 @@
                                     <img src="{{ asset($product->fotograf_yolu) }}" class="card-img-top"
                                         alt="{{ $product->ad }}" style="height: 250px; object-fit: cover;">
                                 @else
-                                    <img src="https://via.placeholder.com/300x250?text=Çiçek" class="card-img-top"
+                                    <img src="{{ asset('assets/images/no-image.svg') }}" class="card-img-top"
                                         alt="{{ $product->ad }}" style="height: 250px; object-fit: cover;">
                                 @endif
                             </a>
@@ -117,12 +145,16 @@
                                 <p class="card-text text-muted fw-bold">{{ number_format($product->fiyat, 2) }} ₺</p>
                             </div>
                             <div class="card-footer bg-white border-top-0 d-flex justify-content-center pb-3">
-                                <form action="{{ route('sepet.add') }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="id" value="{{ $product->id }}">
-                                    <button type="submit" class="btn btn-outline-danger rounded-pill px-4">Sepete
-                                        Ekle</button>
-                                </form>
+                                @if($product->stok > 0)
+                                    <form action="{{ route('sepet.add') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="id" value="{{ $product->id }}">
+                                        <button type="submit" class="btn btn-outline-danger rounded-pill px-4">Sepete
+                                            Ekle</button>
+                                    </form>
+                                @else
+                                    <button type="button" class="btn btn-outline-secondary rounded-pill px-4" disabled>Tükendi</button>
+                                @endif
                             </div>
                         </div>
                         <!-- End Single Product -->

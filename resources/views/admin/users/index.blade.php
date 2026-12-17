@@ -5,6 +5,9 @@
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h5 class="mb-0">Yönetici Yönetimi</h5>
+        <a href="{{ route('profile') }}" class="btn btn-outline-secondary btn-sm">
+            <i class="lni lni-arrow-left"></i> Profilime Dön
+        </a>
     </div>
 
     @if(session('error'))

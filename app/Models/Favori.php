@@ -9,6 +9,8 @@ class Favori extends Model
 {
     use HasFactory;
 
+    protected $table = 'favorites';
+
     protected $fillable = ['user_id', 'cicek_id'];
 
     public function kullanici()
